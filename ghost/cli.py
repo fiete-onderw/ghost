@@ -181,10 +181,14 @@ async def cmd_pair(device: LocationDevice) -> int:
 
 async def cmd_reveal(device: LocationDevice) -> int:
     await device.reveal_developer_mode()
-    say("De schakelaar is nu zichtbaar op je iPhone. Zet hem zelf aan:")
-    say("  1. Instellingen > Privacy en beveiliging > Developer Mode (helemaal onderaan).")
-    say("  2. Zet de schakelaar aan. De iPhone herstart.")
-    say("  3. Ontgrendel de iPhone en bevestig met 'Schakel in'.")
+    say("De iPhone heeft de schakelaar vrijgegeven. Zet hem zelf aan:")
+    say("  1. Sluit de app Instellingen helemaal: veeg vanaf de onderkant omhoog, houd even vast")
+    say("     en veeg Instellingen weg. Zonder deze stap zie je de schakelaar vaak niet.")
+    say("  2. Open Instellingen > Privacy en beveiliging > helemaal onderaan")
+    say("     Developer Mode (of 'Ontwikkelaarsmodus').")
+    say("  3. Zet de schakelaar aan. De iPhone herstart.")
+    say("  4. Ontgrendel de iPhone en bevestig met 'Schakel in'.")
+    say("Staat hij er niet? Herstart de iPhone en kijk nog een keer.")
     say("Je hoeft je toegangscode hiervoor NIET te verwijderen.")
     return EXIT_OK
 

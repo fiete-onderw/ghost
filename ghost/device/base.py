@@ -23,6 +23,7 @@ class Problem(Enum):
     NOT_TRUSTED = "not_trusted"
     IOS_TOO_OLD = "ios_too_old"
     DEVELOPER_MODE_OFF = "developer_mode_off"
+    REVEAL_FAILED = "reveal_failed"  #: de iPhone weigerde de schakelaar Developer Mode zichtbaar te maken
     TUNNEL_FAILED = "tunnel_failed"
     LOCATION_SERVICE_UNAVAILABLE = "location_service_unavailable"
     CONNECTION_LOST = "connection_lost"

@@ -421,7 +421,7 @@ async def test_koppelen_via_de_knop_lost_het_probleem_op():
     assert toestel.history == [("clear", None)]  # en meteen de schone start
 
 
-async def test_knoppen_in_het_statuspaneel_werken_niet_tijdens_een_nep_locatie():
+async def test_image_plaatsen_werkt_niet_tijdens_een_nep_locatie():
     controller, _, _ = regisseur()
     await controller.refresh_status()
     await controller.set_fixed(PARIJS, 5)
@@ -534,3 +534,73 @@ async def test_fout_in_de_bewaking_stopt_de_bewaking_niet_en_ruimt_op(monkeypatc
     await controller.close()
     assert len(keren) >= 3  # de bewaking draait gewoon door
     assert toestel.location is None  # en bij twijfel is de echte locatie teruggevraagd
+
+
+# --- Developer Mode zichtbaar maken --------------------------------------
+
+
+async def test_schakelaar_zichtbaar_maken_geeft_uitleg_over_instellingen_opnieuw_openen():
+    controller, toestel, _ = regisseur(FakeDevice(problem=Problem.DEVELOPER_MODE_OFF))
+    await controller.refresh_status()
+    await controller.run_action("reveal")
+    melding = controller.snapshot()["notice"]
+    assert "Sluit eerst de app Instellingen helemaal" in melding["text"]
+    assert "Ontwikkelaarsmodus" in melding["text"]
+    assert "Herstart de iPhone" in melding["hint"]
+
+
+async def test_onverwachte_fout_bij_zichtbaar_maken_blijft_niet_stil():
+    """Vroeger: de knop deed zichtbaar niets, want deze fout kwam niet als melding op de pagina."""
+    controller, toestel, _ = regisseur(FakeDevice(problem=Problem.DEVELOPER_MODE_OFF))
+    await controller.refresh_status()
+
+    async def kapot():
+        raise RuntimeError("The device did not reveal the Developer Mode setting: {}")
+
+    toestel.reveal_developer_mode = kapot
+    with pytest.raises(ControllerError):
+        await controller.run_action("reveal")
+    beeld = controller.snapshot()
+    assert beeld["notice"]["kind"] == "error"
+    assert "Mislukt" in beeld["notice"]["title"]
+    assert beeld["device"]["busy"] is None  # de knop is weer te gebruiken
+
+
+async def test_iphone_weigert_zichtbaar_maken_geeft_een_eigen_uitleg_en_knop():
+    from ghost.device.base import DeviceError
+
+    controller, toestel, _ = regisseur(FakeDevice(problem=Problem.DEVELOPER_MODE_OFF))
+    await controller.refresh_status()
+
+    async def weigert():
+        raise DeviceError(Problem.REVEAL_FAILED, "{'success': False}")
+
+    toestel.reveal_developer_mode = weigert
+    with pytest.raises(ControllerError) as fout:
+        await controller.run_action("reveal")
+    assert fout.value.problem is Problem.REVEAL_FAILED
+    assert "weigerde" in controller.snapshot()["notice"]["text"]
+
+
+async def test_schakelaar_zichtbaar_maken_mag_ook_als_ghost_nog_moet_opruimen():
+    """Vroeger zat je vast: Ghost wilde eerst opruimen, maar opruimen kan pas MET Developer Mode."""
+    toestel = FakeDevice(problem=Problem.DEVELOPER_MODE_OFF)
+    controller, _, _ = regisseur(toestel)
+    controller.safety.uncertain = True  # bijvoorbeeld: de vorige keer niet netjes afgesloten
+    await controller.refresh_status()
+    await controller.run_action("reveal")  # geen fout meer
+    await controller.run_action("pair")
+    with pytest.raises(ControllerError):
+        controller.safety.point = PARIJS
+        await controller.run_action("mount")  # dit sluit de verbinding; blijft geblokkeerd
+
+
+def test_uitleg_developer_mode_noemt_instellingen_opnieuw_openen():
+    from ghost.uitleg import uitleg
+
+    for stappen in (uitleg(Problem.DEVELOPER_MODE_OFF).stappen, uitleg(Problem.DEVELOPER_MODE_OFF).stappen_voor_web()):
+        tekst = " ".join(stappen)
+        assert "Sluit de app Instellingen helemaal" in tekst
+        assert "Ontwikkelaarsmodus" in tekst
+        assert "NIET te verwijderen" in tekst
+    assert uitleg(Problem.REVEAL_FAILED).actie == "reveal"

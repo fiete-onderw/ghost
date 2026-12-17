@@ -114,19 +114,43 @@ _UITLEG: dict[Problem, Uitleg] = {
         "Developer Mode staat uit",
         "Locatiesimulatie is een ontwikkelaarsfunctie van Apple en werkt alleen met Developer Mode aan.",
         (
-            f"Voer uit:  {RUN} reveal-developer-mode",
-            "Op de iPhone: Instellingen > Privacy en beveiliging > Developer Mode (helemaal onderaan) > aan.",
+            f"Ontgrendel de iPhone en voer uit:  {RUN} reveal-developer-mode",
+            "Sluit de app Instellingen helemaal: veeg vanaf de onderkant omhoog, houd even vast en veeg Instellingen weg. Zonder deze stap zie je de schakelaar vaak niet.",
+            "Open Instellingen opnieuw > Privacy en beveiliging > scrol helemaal naar beneden > Developer Mode (of 'Ontwikkelaarsmodus') > aan.",
             "De iPhone herstart. Ontgrendel hem daarna en bevestig met 'Schakel in'.",
             "Je hoeft je toegangscode hiervoor NIET te verwijderen.",
         ),
         web_stappen=(
-            "Klik hieronder op 'Maak de schakelaar zichtbaar'.",
-            "Op de iPhone: Instellingen > Privacy en beveiliging > Developer Mode (helemaal onderaan) > aan.",
+            "Ontgrendel de iPhone en klik hieronder op 'Maak de schakelaar zichtbaar'.",
+            "Sluit de app Instellingen helemaal: veeg vanaf de onderkant omhoog, houd even vast en veeg Instellingen weg. Zonder deze stap zie je de schakelaar vaak niet.",
+            "Open Instellingen opnieuw > Privacy en beveiliging > scrol helemaal naar beneden > Developer Mode (of 'Ontwikkelaarsmodus') > aan.",
             "De iPhone herstart. Ontgrendel hem daarna en bevestig met 'Schakel in'.",
             "Je hoeft je toegangscode hiervoor NIET te verwijderen.",
         ),
         actie="reveal",
         actie_tekst="Maak de schakelaar zichtbaar",
+    ),
+    Problem.REVEAL_FAILED: Uitleg(
+        "De iPhone weigerde de schakelaar Developer Mode zichtbaar te maken",
+        "Ghost heeft het gevraagd, maar de iPhone gaf geen akkoord.",
+        (
+            "Ontgrendel de iPhone, laat het scherm aan en probeer het opnieuw:  {RUN} reveal-developer-mode",
+            "Haal de kabel eruit, steek hem er weer in en probeer het nog een keer.",
+            "Werkt het niet? Kijk toch even in Instellingen > Privacy en beveiliging, helemaal onderaan: "
+            "na een eerdere poging kan de schakelaar er al staan.",
+            "Gebruik je een bètaversie van iOS? Dan kan Apple dit tijdelijk anders doen. Deel dan het "
+            "logbestand of maak een diagnose (diagnose.bat).",
+        ),
+        web_stappen=(
+            "Ontgrendel de iPhone, laat het scherm aan en klik hieronder op 'Probeer het opnieuw'.",
+            "Haal de kabel eruit, steek hem er weer in en probeer het nog een keer.",
+            "Werkt het niet? Kijk toch even in Instellingen > Privacy en beveiliging, helemaal onderaan: "
+            "na een eerdere poging kan de schakelaar er al staan.",
+            "Gebruik je een bètaversie van iOS? Dan kan Apple dit tijdelijk anders doen. Maak dan een "
+            "diagnose met diagnose.bat en deel die.",
+        ),
+        actie="reveal",
+        actie_tekst="Probeer het opnieuw",
     ),
     Problem.TUNNEL_FAILED: Uitleg(
         "De beveiligde verbinding met de iPhone kwam niet tot stand",

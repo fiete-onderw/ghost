@@ -61,6 +61,26 @@ Sluit je iPhone aan met de kabel en ontgrendel hem. Kijk in de pagina bij **1. J
   (bijvoorbeeld "Koppel de iPhone"). Ghost controleert elke paar seconden vanzelf opnieuw, dus
   het vak verdwijnt zodra het is opgelost.
 
+### Developer Mode aanzetten (eenmalig, en soms na een iOS-update)
+
+Meldt Ghost "Developer Mode staat uit"? Dan staat de schakelaar meestal verstopt. Zo zet je hem aan:
+
+1. Ontgrendel de iPhone en klik in de pagina op **Maak de schakelaar zichtbaar**.
+2. **Sluit de app Instellingen helemaal**: veeg vanaf de onderkant van het scherm omhoog, houd even
+   vast en veeg Instellingen weg. Dit is de stap die mensen het vaakst missen: Instellingen kijkt
+   alleen bij het openen of de schakelaar getoond moet worden.
+3. Open Instellingen opnieuw > **Privacy en beveiliging** > scrol **helemaal naar beneden** >
+   **Developer Mode** (op een Nederlandse iPhone soms **Ontwikkelaarsmodus**) > aan.
+4. De iPhone herstart. Ontgrendel hem en tik op **Schakel in**.
+
+Je hoeft je toegangscode hiervoor **niet** te verwijderen.
+
+Staat de schakelaar er na stap 2 en 3 nog steeds niet? Herstart de iPhone en kijk nog een keer.
+Helpt dat niet, maak dan een diagnose (zie verderop) en deel die.
+
+Na een update van iOS kan Developer Mode weer uit staan en de schakelaar weer verstopt zijn.
+Ghost meldt dat dan vanzelf; doe dezelfde stappen opnieuw.
+
 ## Stap 4: een nep-locatie zetten
 
 Bij **2. Wat wil je doen?** kies je een van de twee tabbladen.
@@ -200,6 +220,8 @@ geen kwaad en zet een eventuele nep-locatie meteen uit.
 | "Veiligheidscontrole mislukt" | Het gedownloade bestand was niet het officiele bestand van uv. Ghost heeft het weggegooid. Probeer het later opnieuw; blijft het, meld het dan. |
 | "De ZIP is nog niet uitgepakt" | Je hebt `start.bat` geopend vanuit de ZIP. Klik met rechts op de ZIP > **Alles uitpakken** en start vanuit de uitgepakte map. |
 | "Windows ziet je iPhone, maar de Apple-service geeft hem niet door" | De kabel is goed. Ontgrendel de iPhone en tik op **Vertrouw**; haal de kabel eruit en steek hem er weer in; open iTunes en kijk of de iPhone daar verschijnt. Zo niet: herstart de laptop met de iPhone aangesloten. |
+| Je vindt Developer Mode niet in Instellingen | Volg "Developer Mode aanzetten" hierboven. Vooral: sluit de app Instellingen helemaal en open hem opnieuw. |
+| "De iPhone weigerde de schakelaar Developer Mode zichtbaar te maken" | Ontgrendel de iPhone, steek de kabel opnieuw in en klik op **Probeer het opnieuw**. Gebruik je een bètaversie van iOS, maak dan een diagnose. |
 | "Ghost draait al" | Er staat nog een zwart venster van Ghost open. Gebruik dat, of sluit het eerst. |
 | "Poort 8765 is al in gebruik door een ander programma" | Open PowerShell in de map van Ghost en plak: `uv run python -m ghost web --port 8766` |
 | De pagina zegt "Geen contact met Ghost" | Het zwarte venster is gesloten. Dubbelklik opnieuw op `start.bat`. |

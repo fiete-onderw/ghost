@@ -222,9 +222,20 @@ class IPhone(LocationDevice):
         try:
             if not lockdown.paired:
                 raise DeviceError(Problem.NOT_TRUSTED)
+            if await lockdown.get_developer_mode_status():
+                log.info("Developer Mode staat al aan; zichtbaar maken is niet nodig")
+                return
             await AmfiService(lockdown).reveal_developer_mode_option_in_ui()
+            log.info("De iPhone meldt dat de schakelaar Developer Mode zichtbaar is gemaakt")
+        except DeviceError:
+            raise
         except _LOCKED_ERRORS as error:
             raise DeviceError(Problem.DEVICE_LOCKED, repr(error)) from error
+        except Exception as error:
+            # Vroeger kwam deze fout ongefilterd naar boven: op de pagina gebeurde
+            # dan zichtbaar niets. Nu krijgt hij een eigen uitleg.
+            log.exception("Schakelaar Developer Mode zichtbaar maken mislukt")
+            raise DeviceError(Problem.REVEAL_FAILED, repr(error)) from error
         finally:
             await _close_quietly(lockdown)
 

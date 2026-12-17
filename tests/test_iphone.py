@@ -365,3 +365,67 @@ async def test_zonder_iphone_wordt_er_niet_eindeloos_opnieuw_geprobeerd(toestel)
         await toestel.set_location(LatLon(1, 2))
     assert fout.value.problem is Problem.NO_DEVICE
     assert len(pogingen) == 1
+
+
+
+# --- Developer Mode zichtbaar maken --------------------------------------
+
+
+class NepAmfi:
+    antwoord = None  # None: gelukt; anders deze fout gooien
+    aanroepen = 0
+
+    def __init__(self, lockdown):
+        pass
+
+    async def reveal_developer_mode_option_in_ui(self):
+        NepAmfi.aanroepen += 1
+        if NepAmfi.antwoord is not None:
+            raise NepAmfi.antwoord
+
+
+@pytest.fixture
+def amfi(monkeypatch):
+    NepAmfi.antwoord, NepAmfi.aanroepen = None, 0
+    monkeypatch.setattr(iphone_module, "AmfiService", NepAmfi)
+    return NepAmfi
+
+
+async def test_zichtbaar_maken_vraagt_het_aan_de_iphone(toestel, amfi):
+    toestel.state.lockdown = NepLockdown(developer_mode=False)
+    await toestel.reveal_developer_mode()
+    assert amfi.aanroepen == 1
+    assert toestel.state.lockdown.closed
+
+
+async def test_zichtbaar_maken_slaat_over_als_developer_mode_al_aan_staat(toestel, amfi):
+    toestel.state.lockdown = NepLockdown(developer_mode=True)
+    await toestel.reveal_developer_mode()
+    assert amfi.aanroepen == 0
+
+
+async def test_iphone_weigert_zichtbaar_maken_wordt_een_begrijpelijk_probleem(toestel, amfi):
+    from pymobiledevice3.exceptions import PyMobileDevice3Exception
+
+    toestel.state.lockdown = NepLockdown(developer_mode=False)
+    amfi.antwoord = PyMobileDevice3Exception("The device did not reveal the Developer Mode setting: {}")
+    with pytest.raises(DeviceError) as fout:
+        await toestel.reveal_developer_mode()
+    assert fout.value.problem is Problem.REVEAL_FAILED
+    assert toestel.state.lockdown.closed
+
+
+async def test_zichtbaar_maken_met_vergrendelde_iphone(toestel, amfi):
+    toestel.state.lockdown = NepLockdown(developer_mode=False)
+    amfi.antwoord = PasswordRequiredError()
+    with pytest.raises(DeviceError) as fout:
+        await toestel.reveal_developer_mode()
+    assert fout.value.problem is Problem.DEVICE_LOCKED
+
+
+async def test_zichtbaar_maken_zonder_vertrouwen(toestel, amfi):
+    toestel.state.lockdown = NepLockdown(paired=False, developer_mode=False)
+    with pytest.raises(DeviceError) as fout:
+        await toestel.reveal_developer_mode()
+    assert fout.value.problem is Problem.NOT_TRUSTED
+    assert amfi.aanroepen == 0

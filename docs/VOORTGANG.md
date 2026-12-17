@@ -227,6 +227,32 @@ wegvallen bepalen (kandidaten: kabel/poort/hub, de iPhone die vergrendelt, USB-e
 Windows, de userspace-tunnel zelf, of de iOS-bèta: pymobiledevice3 11.53.0 is mogelijk niet
 getest op 27.3 bèta. Een vaste plek werkte wel; pas de route (elke seconde een punt) ging mis).
 
+## Developer Mode niet zichtbaar (17 dec 2026)
+
+Onderzocht in de code waarom gebruikers de schakelaar niet vinden. Drie fouten gevonden en hersteld:
+
+1. Stille fout: gaf de iPhone een fout bij het zichtbaar maken die geen `DeviceError` was
+   (bijvoorbeeld de `PyMobileDevice3Exception` "did not reveal" van AMFI), dan zette
+   `Controller.run_action` geen melding neer. De pagina vangt fouten van de knop bewust niet af
+   en leunt op die melding, dus er gebeurde zichtbaar niets. Nu: `iphone.reveal_developer_mode`
+   maakt er `Problem.REVEAL_FAILED` van (eigen uitleg, knop "Probeer het opnieuw"), en
+   `run_action` zet bij elke andere fout ook een melding neer.
+2. Vastzitten: stond er nog iets op te ruimen (`safety.needs_restore`, bv. de vorige keer niet
+   netjes afgesloten), dan weigerde `run_action` ook "pair" en "reveal". Maar zonder Developer
+   Mode kan Ghost niet opruimen (DVT werkt dan niet). Nu mogen pair en reveal altijd; alleen
+   mount blijft geblokkeerd zolang er een nep-locatie actief is (mount sluit de verbinding).
+3. Onvolledige instructie: na het vrijgeven verschijnt de schakelaar pas als de app Instellingen
+   opnieuw wordt geopend. Dat stond nergens; de melding zei zelfs "De schakelaar is nu zichtbaar".
+   Teksten in pagina, terminal en docs/STARTEN.md aangepast (Instellingen helemaal sluiten,
+   naam ook als "Ontwikkelaarsmodus", bij twijfel de iPhone herstarten).
+
+Ook: `reveal_developer_mode` slaat de aanvraag over als Developer Mode al aan staat.
+
+Niet geverifieerd op een echte iPhone: dat het opnieuw openen van Instellingen nodig is, komt uit
+hoe AMFI werkt (de aanvraag maakt een bestand aan dat Instellingen leest) en uit wat ontwikkelaars
+melden; in deze omgeving kon het niet getest worden. Ook niet geverifieerd: hoe iOS 27.3 bèta op
+de aanvraag reageert.
+
 ## Handmatige testresultaten (13 nov 2026, iOS 27, Windows)
 
 - [x] `status`: alle zeven controles OK, na `reveal-developer-mode` + Developer Mode aan.

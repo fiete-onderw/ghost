@@ -685,7 +685,12 @@ class Controller:
         safety = self.safety
         if safety.closing:
             raise ControllerError("Ghost wordt afgesloten.")
-        if safety.needs_restore:
+        # Koppelen en de schakelaar zichtbaar maken veranderen de locatie niet. Ze
+        # mogen dus altijd, ook als Ghost nog moet opruimen. Sterker: zonder
+        # Developer Mode kan Ghost je echte locatie niet eens terugvragen, dus
+        # blokkeren zou je laten vastzitten. Het image plaatsen sluit wel de
+        # verbinding; dat mag niet zolang er een nep-locatie actief is.
+        if action == "mount" and safety.point is not None:
             raise ControllerError("Stop eerst de nep-locatie met de rode knop.")
         if self.busy is not None:
             raise ControllerError(f"Even wachten: {ACTIONS[self.busy]} is nog bezig.")
@@ -704,8 +709,17 @@ class Controller:
             info = uitleg(error.problem)
             detail = error.detail if error.problem in (Problem.NOT_TRUSTED, Problem.NO_DEVICE) else ""
             message = f"{info.titel}. {detail}".strip()
+            if error.problem is Problem.REVEAL_FAILED:
+                message = f"{info.titel}. {info.wat}"
             self._notify("error", f"Mislukt: {ACTIONS[action]}", message)
             raise ControllerError(message, problem=error.problem, detail=error.detail) from error
+        except Exception as error:
+            # Een fout die niemand verwachtte mag nooit stil blijven: de knop
+            # deed dan op de pagina zichtbaar niets.
+            log.exception("Actie %s gaf een onverwachte fout", action)
+            message = "Er ging iets onverwachts mis. Probeer het nog een keer; technische details staan in het logbestand."
+            self._notify("error", f"Mislukt: {ACTIONS[action]}", message)
+            raise ControllerError(message, problem=Problem.UNKNOWN, detail=repr(error)) from error
         finally:
             self.busy = None
 
@@ -714,9 +728,12 @@ class Controller:
         elif action == "reveal":
             self._notify(
                 "info",
-                "De schakelaar is nu zichtbaar op je iPhone",
-                "Zet hem zelf aan: Instellingen > Privacy en beveiliging > Developer Mode (helemaal onderaan). "
-                "De iPhone herstart daarna. Ontgrendel hem en bevestig met 'Schakel in'.",
+                "De iPhone heeft de schakelaar Developer Mode vrijgegeven",
+                "Sluit eerst de app Instellingen helemaal: veeg vanaf de onderkant omhoog, houd even vast en "
+                "veeg Instellingen weg. Open Instellingen opnieuw > Privacy en beveiliging > helemaal onderaan "
+                "Developer Mode (of 'Ontwikkelaarsmodus') > aan. De iPhone herstart; ontgrendel hem en bevestig "
+                "met 'Schakel in'.",
+                "Staat hij er na het opnieuw openen nog niet? Herstart de iPhone en kijk nog een keer.",
             )
         else:
             self._notify("ok", "Ontwikkelaars-image geplaatst", "Ghost controleert de iPhone nu opnieuw.")
