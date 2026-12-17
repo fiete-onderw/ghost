@@ -733,7 +733,9 @@ class Controller:
                 "veeg Instellingen weg. Open Instellingen opnieuw > Privacy en beveiliging > helemaal onderaan "
                 "Developer Mode (of 'Ontwikkelaarsmodus') > aan. De iPhone herstart; ontgrendel hem en bevestig "
                 "met 'Schakel in'.",
-                "Staat hij er na het opnieuw openen nog niet? Herstart de iPhone en kijk nog een keer.",
+                "Staat hij er nog niet? Herstart de iPhone en kijk opnieuw. Zet ook een Focus-modus "
+                "(bijvoorbeeld Slaap of Niet storen) en een VPN even uit; bij sommige mensen verbergen die "
+                "de schakelaar.",
             )
         else:
             self._notify("ok", "Ontwikkelaars-image geplaatst", "Ghost controleert de iPhone nu opnieuw.")

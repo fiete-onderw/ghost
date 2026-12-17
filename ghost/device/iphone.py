@@ -225,8 +225,14 @@ class IPhone(LocationDevice):
             if await lockdown.get_developer_mode_status():
                 log.info("Developer Mode staat al aan; zichtbaar maken is niet nodig")
                 return
-            await AmfiService(lockdown).reveal_developer_mode_option_in_ui()
-            log.info("De iPhone meldt dat de schakelaar Developer Mode zichtbaar is gemaakt")
+            answer = await _amfi_reveal(lockdown)
+            # Het letterlijke antwoord van de iPhone in het log: dan is bij een probleem
+            # te zien wat de iPhone zei (het komt ook in de diagnose).
+            log.warning(
+                "Schakelaar Developer Mode vrijgeven: iOS %s antwoordde %r", lockdown.product_version, answer
+            )
+            if not answer.get("success"):
+                raise DeviceError(Problem.REVEAL_FAILED, f"antwoord van de iPhone: {answer!r}")
         except DeviceError:
             raise
         except _LOCKED_ERRORS as error:
@@ -413,6 +419,18 @@ class IPhone(LocationDevice):
             log.warning("Geen bevestiging van de iPhone na het clear-verzoek", exc_info=True)
             return False
         return True
+
+
+async def _amfi_reveal(lockdown: Any) -> dict[str, Any]:
+    """Vraag de iPhone de schakelaar Developer Mode te tonen en geef zijn letterlijke antwoord terug.
+
+    Dit is wat `AmfiService.reveal_developer_mode_option_in_ui()` van
+    pymobiledevice3 doet, maar die gooit het antwoord weg. Wij bewaren het,
+    zodat in het log staat wat de iPhone precies zei.
+    """
+    async with await lockdown.start_lockdown_service(AmfiService.SERVICE_NAME) as service:
+        answer = await service.send_recv_plist({"action": AmfiService.DEVELOPER_MODE_REVEAL})
+    return dict(answer) if isinstance(answer, dict) else {"antwoord": answer}
 
 
 async def _close_quietly(lockdown: Any) -> None:

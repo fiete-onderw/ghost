@@ -146,6 +146,7 @@ _UITLEG: dict[Problem, Uitleg] = {
             "Haal de kabel eruit, steek hem er weer in en probeer het nog een keer.",
             "Werkt het niet? Kijk toch even in Instellingen > Privacy en beveiliging, helemaal onderaan: "
             "na een eerdere poging kan de schakelaar er al staan.",
+            "Zet een Focus-modus (Slaap, Niet storen) en een VPN even uit en probeer het opnieuw.",
             "Gebruik je een bètaversie van iOS? Dan kan Apple dit tijdelijk anders doen. Maak dan een "
             "diagnose met diagnose.bat en deel die.",
         ),

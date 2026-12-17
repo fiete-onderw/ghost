@@ -372,22 +372,21 @@ async def test_zonder_iphone_wordt_er_niet_eindeloos_opnieuw_geprobeerd(toestel)
 
 
 class NepAmfi:
-    antwoord = None  # None: gelukt; anders deze fout gooien
+    antwoord = {"success": True}  # wat de iPhone terugzegt; of een fout om te gooien
     aanroepen = 0
-
-    def __init__(self, lockdown):
-        pass
-
-    async def reveal_developer_mode_option_in_ui(self):
-        NepAmfi.aanroepen += 1
-        if NepAmfi.antwoord is not None:
-            raise NepAmfi.antwoord
 
 
 @pytest.fixture
 def amfi(monkeypatch):
-    NepAmfi.antwoord, NepAmfi.aanroepen = None, 0
-    monkeypatch.setattr(iphone_module, "AmfiService", NepAmfi)
+    NepAmfi.antwoord, NepAmfi.aanroepen = {"success": True}, 0
+
+    async def nep_reveal(lockdown):
+        NepAmfi.aanroepen += 1
+        if isinstance(NepAmfi.antwoord, BaseException):
+            raise NepAmfi.antwoord
+        return NepAmfi.antwoord
+
+    monkeypatch.setattr(iphone_module, "_amfi_reveal", nep_reveal)
     return NepAmfi
 
 
@@ -429,3 +428,52 @@ async def test_zichtbaar_maken_zonder_vertrouwen(toestel, amfi):
         await toestel.reveal_developer_mode()
     assert fout.value.problem is Problem.NOT_TRUSTED
     assert amfi.aanroepen == 0
+
+
+
+async def test_iphone_antwoordt_zonder_success_wordt_een_begrijpelijk_probleem(toestel, amfi, caplog):
+    toestel.state.lockdown = NepLockdown(developer_mode=False)
+    amfi.antwoord = {"Error": "iets nieuws in iOS"}
+    with pytest.raises(DeviceError) as fout:
+        await toestel.reveal_developer_mode()
+    assert fout.value.problem is Problem.REVEAL_FAILED
+    assert "iets nieuws in iOS" in fout.value.detail
+
+
+async def test_antwoord_van_de_iphone_komt_in_het_log(toestel, amfi, caplog):
+    import logging
+
+    toestel.state.lockdown = NepLockdown(developer_mode=False)
+    with caplog.at_level(logging.WARNING, logger="ghost.device.iphone"):
+        await toestel.reveal_developer_mode()
+    assert "antwoordde {'success': True}" in caplog.text
+    assert "iOS 27.0" in caplog.text
+
+
+async def test_echte_aanvraag_gebruikt_de_juiste_dienst_en_actie():
+    """Controleer tegen pymobiledevice3 dat we precies hetzelfde vragen als de library zelf."""
+    from pymobiledevice3.services.amfi import AmfiService
+
+    verzonden = {}
+
+    class NepDienst:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *fout):
+            return None
+
+        async def send_recv_plist(self, data):
+            verzonden["data"] = data
+            return {"success": True}
+
+    class Lockdown:
+        async def start_lockdown_service(self, naam):
+            verzonden["dienst"] = naam
+            return NepDienst()
+
+    antwoord = await iphone_module._amfi_reveal(Lockdown())
+    assert antwoord == {"success": True}
+    assert verzonden == {"dienst": "com.apple.amfi.lockdown", "data": {"action": 0}}
+    assert AmfiService.SERVICE_NAME == "com.apple.amfi.lockdown"
+    assert AmfiService.DEVELOPER_MODE_REVEAL == 0

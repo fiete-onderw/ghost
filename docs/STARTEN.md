@@ -75,8 +75,22 @@ Meldt Ghost "Developer Mode staat uit"? Dan staat de schakelaar meestal verstopt
 
 Je hoeft je toegangscode hiervoor **niet** te verwijderen.
 
-Staat de schakelaar er na stap 2 en 3 nog steeds niet? Herstart de iPhone en kijk nog een keer.
-Helpt dat niet, maak dan een diagnose (zie verderop) en deel die.
+Staat de schakelaar er na stap 2 en 3 nog steeds niet? Loop dan dit lijstje af en kijk na elke
+stap opnieuw in Privacy en beveiliging:
+
+1. **Herstart de iPhone** (uit en weer aan) en kijk opnieuw.
+2. **Zet een Focus-modus uit** (Slaap, Niet storen, Werk, ...): veeg rechtsboven omlaag en tik op
+   Focus. Meerdere mensen melden dat de schakelaar daardoor verborgen bleef.
+3. **Zet een VPN even uit** (Instellingen > VPN). Ook dat wordt door gebruikers genoemd.
+4. Is het een iPhone **van school of werk**? Kijk in Instellingen > Algemeen > VPN en
+   apparaatbeheer. Staat daar een beheerprofiel, dan kan de beheerder Developer Mode
+   mogelijk blokkeren. Daar kan Ghost niets aan doen.
+5. Gebruik je een **bètaversie** van iOS (staat er "beta" bij Instellingen > Algemeen > Info)?
+   Dan kan Apple dit tijdelijk anders doen.
+6. Klik in Ghost nog een keer op de knop en **maak daarna een diagnose** (zie verderop). In de
+   diagnose staat letterlijk wat de iPhone antwoordde toen Ghost om de schakelaar vroeg.
+
+Punten 2 tot en met 4 komen uit meldingen van gebruikers op internet, niet van Apple zelf.
 
 Na een update van iOS kan Developer Mode weer uit staan en de schakelaar weer verstopt zijn.
 Ghost meldt dat dan vanzelf; doe dezelfde stappen opnieuw.

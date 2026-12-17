@@ -248,6 +248,20 @@ Onderzocht in de code waarom gebruikers de schakelaar niet vinden. Drie fouten g
 
 Ook: `reveal_developer_mode` slaat de aanvraag over als Developer Mode al aan staat.
 
+Tweede controle (zelfde dag, gebruiker ziet de schakelaar nog steeds niet):
+
+- pymobiledevice3 11.77.5 (nieuwste) heeft dezelfde AMFI-code als 11.53.0: geen bekende fix
+  om over te nemen. De aanvraag (dienst `com.apple.amfi.lockdown`, `action: 0`) is identiek;
+  een test bewaakt dat.
+- Ghost logt nu het letterlijke antwoord van de iPhone (`_amfi_reveal` in iphone.py, niveau
+  WARNING, dus ook zonder --debug en in de diagnose). Een antwoord zonder `success` wordt
+  `REVEAL_FAILED`.
+- In de browser getest met de nep-iPhone: probleemvak, knop en melding verschijnen correct.
+- Bronnen op internet (geen Apple-documentatie) noemen ook Focus-modus en VPN als oorzaak dat de
+  schakelaar verborgen blijft; dat staat nu in de tips.
+- Open: wat de iPhone van de gebruiker (mogelijk iOS 27.3 bèta) antwoordt. Daarvoor is een
+  diagnose nodig, gemaakt NA een klik op de knop.
+
 Niet geverifieerd op een echte iPhone: dat het opnieuw openen van Instellingen nodig is, komt uit
 hoe AMFI werkt (de aanvraag maakt een bestand aan dat Instellingen leest) en uit wat ontwikkelaars
 melden; in deze omgeving kon het niet getest worden. Ook niet geverifieerd: hoe iOS 27.3 bèta op

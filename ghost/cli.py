@@ -188,7 +188,9 @@ async def cmd_reveal(device: LocationDevice) -> int:
     say("     Developer Mode (of 'Ontwikkelaarsmodus').")
     say("  3. Zet de schakelaar aan. De iPhone herstart.")
     say("  4. Ontgrendel de iPhone en bevestig met 'Schakel in'.")
-    say("Staat hij er niet? Herstart de iPhone en kijk nog een keer.")
+    say("Staat hij er niet? Herstart de iPhone en kijk nog een keer. Zet ook een Focus-modus")
+    say("(bijvoorbeeld Slaap of Niet storen) en een VPN even uit; bij sommige mensen verbergen")
+    say("die de schakelaar.")
     say("Je hoeft je toegangscode hiervoor NIET te verwijderen.")
     return EXIT_OK
 
